@@ -5,7 +5,10 @@ from groq import Groq
 
 load_dotenv()
 
-GROQ_API_KEY = st.secrets.get("GROQ_API_KEY") or os.getenv("GROQ_API_KEY")
+try:
+    GROQ_API_KEY = st.secrets["GROQ_API_KEY"]
+except (KeyError, FileNotFoundError):
+    GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
 if not GROQ_API_KEY:
     st.error("Groq API key is missing. Check Streamlit Secrets.")
@@ -22,4 +25,4 @@ response = client.chat.completions.create(
     ]
 )
 
-print(response.choices[0].message.content)
+st.write(response.choices[0].message.content)
