@@ -1,3 +1,4 @@
+
 import os
 import streamlit as st
 from dotenv import load_dotenv
@@ -11,18 +12,40 @@ except (KeyError, FileNotFoundError):
     GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
 if not GROQ_API_KEY:
-    st.error("Groq API key is missing. Check Streamlit Secrets.")
+    st.error("Groq API key is missing.")
     st.stop()
 
 client = Groq(api_key=GROQ_API_KEY)
 
-print("AI is ready!")
+st.title("L - AI")
+st.caption("Your personal AI assistant")
 
-response = client.chat.completions.create(
-    model="openai/gpt-oss-20b",
-    messages=[
-        {"role": "user", "content": "Hello! Who are you?"}
-    ]
-)
+if "messages" not in st.session_state:
+    st.session_state.messages = []
 
-st.write(response.choices[0].message.content)
+for message in st.session_state.messages:
+    with st.chat_message(message["role"]):
+        st.write(message["content"])
+
+if prompt := st.chat_input("Ask me anything..."):
+
+    st.session_state.messages.append(
+        {"role": "user", "content": prompt}
+    )
+
+    with st.chat_message("user"):
+        st.write(prompt)
+
+    with st.chat_message("assistant"):
+        with st.spinner("Thinking..."):
+            response = client.chat.completions.create(
+                model="openai/gpt-oss-20b",
+                messages=st.session_state.messages
+            )
+
+            answer = response.choices[0].message.content
+            st.write(answer)
+
+    st.session_state.messages.append(
+        {"role": "assistant", "content": answer}
+    )
