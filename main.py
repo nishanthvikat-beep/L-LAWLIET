@@ -16,7 +16,7 @@ client = Groq(api_key=GROQ_API_KEY)
 print("AI is ready!")
 
 response = client.chat.completions.create(
-    model="llama-3.3-70b-versatile",
+    model="openai/gpt-oss-20b",
     messages=[
         {"role": "user", "content": "Hello! Who are you?"}
     ]
