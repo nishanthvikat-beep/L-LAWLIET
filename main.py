@@ -4,9 +4,17 @@ from groq import Groq
 
 load_dotenv()
 
+import streamlit as st
+
+try:
+    GROQ_API_KEY = st.secrets["GROQ_API_KEY"]
+except (KeyError, FileNotFoundError):
+    GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+
 client = Groq(
-    api_key=os.getenv("GROQ_API_KEY")
+    api_key=GROQ_API_KEY
 )
+
 
 print("AI is ready!")
 
