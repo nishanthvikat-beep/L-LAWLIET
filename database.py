@@ -1,4 +1,3 @@
-
 import sqlite3
 import bcrypt
 
@@ -60,7 +59,6 @@ def init_db():
 
     conn.commit()
     conn.close()
-
 
 
 def register_user(username, password):
@@ -231,12 +229,13 @@ def rename_chat(chat_id, user_id, title):
 
     conn.commit()
     conn.close()
+
+
 def delete_chat(chat_id, user_id):
 
     conn = connect()
 
     try:
-        # Check that this chat belongs to the user
         cursor = conn.execute(
             "SELECT id FROM chats WHERE id = ? AND user_id = ?",
             (chat_id, user_id)
@@ -245,13 +244,11 @@ def delete_chat(chat_id, user_id):
         if cursor.fetchone() is None:
             return False
 
-        # Delete messages first
         conn.execute(
             "DELETE FROM messages WHERE chat_id = ?",
             (chat_id,)
         )
 
-        # Delete the chat
         conn.execute(
             "DELETE FROM chats WHERE id = ? AND user_id = ?",
             (chat_id, user_id)
@@ -259,30 +256,6 @@ def delete_chat(chat_id, user_id):
 
         conn.commit()
         return True
-
-    finally:
-        conn.close()
-        def get_user_statistics():
-            conn = connect()
-
-    try:
-        total_users = conn.execute(
-            "SELECT COUNT(*) FROM users"
-        ).fetchone()[0]
-
-        total_chats = conn.execute(
-            "SELECT COUNT(*) FROM chats"
-        ).fetchone()[0]
-
-        active_users = conn.execute(
-            "SELECT COUNT(DISTINCT user_id) FROM chats"
-        ).fetchone()[0]
-
-        return {
-            "total_users": total_users,
-            "total_chats": total_chats,
-            "active_users": active_users
-        }
 
     finally:
         conn.close()
