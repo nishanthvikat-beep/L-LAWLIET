@@ -62,6 +62,7 @@ def init_db():
     conn.close()
 
 
+
 def register_user(username, password):
     password_hash = bcrypt.hashpw(
         password.encode("utf-8"),
@@ -258,6 +259,30 @@ def delete_chat(chat_id, user_id):
 
         conn.commit()
         return True
+
+    finally:
+        conn.close()
+        def get_user_statistics():
+            conn = connect()
+
+    try:
+        total_users = conn.execute(
+            "SELECT COUNT(*) FROM users"
+        ).fetchone()[0]
+
+        total_chats = conn.execute(
+            "SELECT COUNT(*) FROM chats"
+        ).fetchone()[0]
+
+        active_users = conn.execute(
+            "SELECT COUNT(DISTINCT user_id) FROM chats"
+        ).fetchone()[0]
+
+        return {
+            "total_users": total_users,
+            "total_chats": total_chats,
+            "active_users": active_users
+        }
 
     finally:
         conn.close()

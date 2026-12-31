@@ -19,6 +19,7 @@ from database import (
     get_chat_personality,
     set_chat_personality,
      delete_chat,
+     get_user_statistics,
 )
 
 load_dotenv()
@@ -262,16 +263,16 @@ with st.sidebar:
         index=personalities.index(current_personality),
         key=f"personality_{chat_id}"
     )
+if selected_personality != current_personality:
 
-    if selected_personality != current_personality:
+    set_chat_personality(
+        chat_id,
+        user_id,
+        selected_personality
+    )
 
-        set_chat_personality(
-            chat_id,
-            user_id,
-            selected_personality
-        )
-
-        st.rerun()
+    st.rerun()
+    
 
     custom_instructions = ""
 
@@ -323,7 +324,23 @@ with st.sidebar:
         </style>
         """,
         unsafe_allow_html=True
-    )
+    )    
+    set_chat_personality(
+            chat_id,
+            user_id,
+            selected_personality
+        )
+    st.divider()
+
+    st.subheader("📊 My AI Statistics")
+
+    stats = get_user_statistics()
+
+    st.metric("👥 Registered Users", stats["total_users"])
+    st.metric("💬 Total Chats", stats["total_chats"])
+    st.metric("⚡ Users with Chats", stats["active_users"])
+
+   
 
     st.title("NISHANTH'S AI")
 
